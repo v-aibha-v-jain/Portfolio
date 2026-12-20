@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { scrollToElement } from '../utils/scroll';
 
 const navItems = [
@@ -58,9 +58,9 @@ const Header = ({ isWorkPage = false }) => {
   return (
     <header>
       <div className="container">
-        <div className="logo">
+        <Link className="logo" to="/" aria-label="Vaibhav Jain home">
           <h1>Vaibhav<span>Jain</span></h1>
-        </div>
+        </Link>
         <nav>
           <ul className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
             {navItems.map((item) => (

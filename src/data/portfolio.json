@@ -3,6 +3,9 @@
     {
       "name": "VA-task-executor",
       "description": "Desktop voice assistant that listens and executes commands (open app/file/folder/url, read files, etc.).",
+      "categories": [
+        "AI & Automation"
+      ],
       "technologies": [
         "Python",
         "SpeechRecognition",
@@ -14,6 +17,9 @@
     {
       "name": "ClayArts",
       "description": "Created the company website and developed a drag-and-drop mechanism for customizing name plates, allowing users to personalize their designs interactively.",
+      "categories": [
+        "E-commerce"
+      ],
       "technologies": [
         "JavaScript",
         "Frontend",
@@ -25,6 +31,9 @@
     {
       "name": "Vehicle Traffic Monitoring and Analysis",
       "description": "Built a web dashboard using React-Leaflet, React-STT, Web Speech API, Gemini LLM, Facebook-BART, and Firebase. A multi-layered AI agent reduced operator workload by 90% by accepting simple human queries and routing operations automatically.",
+      "categories": [
+        "AI & Automation"
+      ],
       "technologies": [
         "React",
         "Node",
@@ -36,6 +45,9 @@
     {
       "name": "CLIBrowser",
       "description": "Browser extension with a terminal-style interface.",
+      "categories": [
+        "Extensions"
+      ],
       "technologies": [
         "JavaScript",
         "Browser Extension",
@@ -46,6 +58,9 @@
     {
       "name": "Drag_drop_swipe",
       "description": "Developed an open-source Node.js module enabling dependency-free drag, drop, and swipe interactions, compatible with both Node.js and vanilla HTML projects.",
+      "categories": [
+        "Open source"
+      ],
       "technologies": [
         "JavaScript",
         "Node",
