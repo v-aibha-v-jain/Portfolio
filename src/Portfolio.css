@@ -1724,6 +1724,25 @@ nav {
     gap: 20px;
 }
 
+.submission-notice {
+    margin: 0 0 16px;
+    color: var(--gray-color);
+    font-size: 0.82rem;
+}
+
+.footer-newsletter .submission-notice {
+    margin-bottom: 12px;
+    color: #a0a0a0;
+}
+
+.honeypot-field {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 .social-links {
     display: flex;
     gap: 15px;

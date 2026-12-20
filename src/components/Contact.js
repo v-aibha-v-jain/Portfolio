@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { collection, addDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { dispatchNotification } from '../utils/discordNotifications';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -10,8 +9,12 @@ const Contact = () => {
     message: ''
   });
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [contactWebsite, setContactWebsite] = useState('');
+  const [newsletterWebsite, setNewsletterWebsite] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
+  const [isNewsletterSubmitting, setIsNewsletterSubmitting] = useState(false);
+  const [newsletterMessage, setNewsletterMessage] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -27,25 +30,17 @@ const Contact = () => {
     setSubmitMessage('');
 
     try {
-      await addDoc(collection(db, 'contacts'), {
-        ...formData,
-        timestamp: new Date(),
-        type: 'contact'
+      await dispatchNotification({
+        type: 'contact',
+        payload: { ...formData, website: contactWebsite }
       });
 
-      setSubmitMessage('Message sent successfully!');
+      setSubmitMessage('Your message has been submitted.');
       setFormData({ name: '', email: '', subject: '', message: '' });
+      setContactWebsite('');
     } catch (error) {
       console.error('Error sending message:', error);
-
-      // Detect if Firebase is blocked by ad blocker
-      if (error.code === 'unavailable' ||
-        error.message?.includes('Failed to fetch') ||
-        error.message?.includes('blocked')) {
-        setSubmitMessage('⚠️ Connection blocked! Please disable your ad blocker or whitelist this site, then try again.');
-      } else {
-        setSubmitMessage('Error sending message. Please try again.');
-      }
+      setSubmitMessage('Could not send your message. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -53,28 +48,24 @@ const Contact = () => {
 
   const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
-    if (!newsletterEmail) return;
+    if (!newsletterEmail.trim()) return;
 
+    setIsNewsletterSubmitting(true);
+    setNewsletterMessage('');
     try {
-      await addDoc(collection(db, 'newsletter'), {
-        email: newsletterEmail,
-        timestamp: new Date(),
-        type: 'newsletter'
+      await dispatchNotification({
+        type: 'subscriber',
+        payload: { email: newsletterEmail, website: newsletterWebsite }
       });
 
       setNewsletterEmail('');
-      alert('Successfully subscribed to newsletter!');
+      setNewsletterWebsite('');
+      setNewsletterMessage('Your signup request has been submitted.');
     } catch (error) {
       console.error('Error subscribing to newsletter:', error);
-
-      // Detect if Firebase is blocked by ad blocker
-      if (error.code === 'unavailable' ||
-        error.message?.includes('Failed to fetch') ||
-        error.message?.includes('blocked')) {
-        alert('⚠️ Connection blocked! Please disable your ad blocker or whitelist this site, then try again.');
-      } else {
-        alert('Error subscribing. Please try again.');
-      }
+      setNewsletterMessage('Could not submit your signup. Please try again.');
+    } finally {
+      setIsNewsletterSubmitting(false);
     }
   };
 
@@ -122,7 +113,22 @@ const Contact = () => {
             </div>
             <div className="contact-form">
               <h3>Send Me a Message</h3>
+              <p className="submission-notice">
+                Your message and contact details are sent to the Portfolio Discord server for notifications.
+              </p>
               <form onSubmit={handleContactSubmit}>
+                <div className="honeypot-field" aria-hidden="true">
+                  <label htmlFor="contact-website">Leave this field empty</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex="-1"
+                    autoComplete="off"
+                    value={contactWebsite}
+                    onChange={(e) => setContactWebsite(e.target.value)}
+                  />
+                </div>
                 <div className="form-group">
                   <input
                     type="text"
@@ -165,21 +171,7 @@ const Contact = () => {
                 <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                   {isSubmitting ? 'Sending...' : 'Send Message'}
                 </button>
-                {submitMessage && <p className="submit-message">{submitMessage}</p>}
-                {submitMessage && submitMessage.includes('blocked') && (
-                  <div style={{
-                    marginTop: '15px',
-                    padding: '12px',
-                    background: '#fff3cd',
-                    border: '1px solid #ffc107',
-                    borderRadius: '5px',
-                    fontSize: '14px',
-                    color: '#856404'
-                  }}>
-                    <strong>Tip:</strong> If you're using an ad blocker (uBlock Origin, AdBlock, etc.),
-                    please whitelist this site or disable it temporarily to submit the form.
-                  </div>
-                )}
+                {submitMessage && <p className="submit-message" aria-live="polite">{submitMessage}</p>}
               </form>
             </div>
           </div>
@@ -196,16 +188,35 @@ const Contact = () => {
             <div className="footer-newsletter">
               <h3>Newsletter</h3>
               <p>Subscribe to my newsletter for updates</p>
+              <p className="submission-notice">
+                Your email is sent to the Portfolio Discord server for notifications.
+              </p>
               <form onSubmit={handleNewsletterSubmit} className="newsletter-form">
+                <div className="honeypot-field" aria-hidden="true">
+                  <label htmlFor="newsletter-website">Leave this field empty</label>
+                  <input
+                    id="newsletter-website"
+                    name="website"
+                    type="text"
+                    tabIndex="-1"
+                    autoComplete="off"
+                    value={newsletterWebsite}
+                    onChange={(e) => setNewsletterWebsite(e.target.value)}
+                  />
+                </div>
                 <input
                   type="email"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="Your Email"
                   required
+                  disabled={isNewsletterSubmitting}
                 />
-                <button type="submit"><i className="fas fa-paper-plane"></i></button>
+                <button type="submit" disabled={isNewsletterSubmitting}>
+                  <i className="fas fa-paper-plane"></i>
+                </button>
               </form>
+              {newsletterMessage && <p className="submit-message" aria-live="polite">{newsletterMessage}</p>}
             </div>
           </div>
         </div>
