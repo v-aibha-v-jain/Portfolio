@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.0038fde0.css",
-    "main.js": "/static/js/main.cce1e0da.js",
+    "main.css": "/static/css/main.1eab2b53.css",
+    "main.js": "/static/js/main.bed35edb.js",
     "static/media/logo-mark.png": "/static/media/logo-mark.f594513cd0feb12f2718.png",
     "static/media/about.jpeg": "/static/media/about.8cad46055c045c65b710.jpeg",
     "static/media/clayarts.webp": "/static/media/clayarts.74e7bce58ae5e3ca1b19.webp",
@@ -12,11 +12,11 @@
     "static/media/traffic.webp": "/static/media/traffic.5f20141fbf13196cb00b.webp",
     "static/media/knight-sword.png": "/static/media/knight-sword.fc3342633c880a79390f.png",
     "index.html": "/index.html",
-    "main.0038fde0.css.map": "/static/css/main.0038fde0.css.map",
-    "main.cce1e0da.js.map": "/static/js/main.cce1e0da.js.map"
+    "main.1eab2b53.css.map": "/static/css/main.1eab2b53.css.map",
+    "main.bed35edb.js.map": "/static/js/main.bed35edb.js.map"
   },
   "entrypoints": [
-    "static/css/main.0038fde0.css",
-    "static/js/main.cce1e0da.js"
+    "static/css/main.1eab2b53.css",
+    "static/js/main.bed35edb.js"
   ]
 }
