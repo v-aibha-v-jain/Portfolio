@@ -1,7 +1,17 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { scrollToElement } from '../utils/scroll';
 
-const Header = () => {
+const navItems = [
+  { id: 'about', label: 'About' },
+  { id: 'experience-work', label: 'Work' },
+  { id: 'certificates', label: 'Certificates' },
+  { id: 'contact', label: 'Contact' }
+];
+
+const Header = ({ isWorkPage = false }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
 
@@ -12,6 +22,13 @@ const Header = () => {
       document.body.classList.add('dark-theme');
     }
   }, []);
+
+  useEffect(() => {
+    const target = location.state?.scrollTarget;
+    if (!isWorkPage && target) {
+      scrollToElement(target);
+    }
+  }, [isWorkPage, location.state]);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -28,15 +45,14 @@ const Header = () => {
     }
   };
 
-  const scrollToSection = (sectionId) => {
-    scrollToElement(sectionId);
+  const handleNavClick = (event, sectionId) => {
+    event.preventDefault();
     setIsMenuOpen(false);
-  };
-
-  const handleNavClick = (e, sectionId) => {
-    e.preventDefault();
-    e.stopPropagation();
-    scrollToSection(sectionId);
+    if (isWorkPage) {
+      navigate('/', { state: { scrollTarget: sectionId } });
+      return;
+    }
+    scrollToElement(sectionId);
   };
 
   return (
@@ -47,13 +63,16 @@ const Header = () => {
         </div>
         <nav>
           <ul className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
-            <li><a href="/#about" onClick={(e) => handleNavClick(e, 'about')}>About</a></li>
-            <li><a href="/#skills" onClick={(e) => handleNavClick(e, 'skills')}>Skills</a></li>
-            <li><a href="/#work" onClick={(e) => handleNavClick(e, 'work')}>Work</a></li>
-            <li><a href="/#achievements" onClick={(e) => handleNavClick(e, 'achievements')}>Achievements</a></li>
-            <li><a href="/#projects" onClick={(e) => handleNavClick(e, 'projects')}>Projects</a></li>
-            <li><a href="/#certificates" onClick={(e) => handleNavClick(e, 'certificates')}>Certificates</a></li>
-            <li><a href="/#contact" onClick={(e) => handleNavClick(e, 'contact')}>Contact</a></li>
+            {navItems.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  onClick={(event) => handleNavClick(event, item.id)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
           </ul>
           <div className="nav-controls">
             <button
