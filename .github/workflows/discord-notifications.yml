@@ -1,0 +1,24 @@
+name: Send Portfolio Discord Notifications
+
+on:
+  repository_dispatch:
+    types:
+      - portfolio-contact-message
+      - portfolio-newsletter-subscriber
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send notification to Discord
+        env:
+          DISCORD_MESSAGES_WEBHOOK_URL: ${{ secrets.DISCORD_MESSAGES_WEBHOOK_URL }}
+          DISCORD_SUBS_WEBHOOK_URL: ${{ secrets.DISCORD_SUBS_WEBHOOK_URL }}
+        run: node .github/scripts/send-discord-notification.js
