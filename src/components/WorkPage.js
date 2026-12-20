@@ -4,29 +4,18 @@ import Header from './Header';
 import portfolioData from '../data/portfolio.json';
 import projectImages from '../data/projectImages';
 
+const projectFilters = [
+  { id: 'all', label: 'All', category: null },
+  { id: 'e-commerce', label: 'E-commerce', category: 'E-commerce' },
+  { id: 'ai-automation', label: 'AI & Automation', category: 'AI & Automation' },
+  { id: 'extensions', label: 'Extensions', category: 'Extensions' },
+  { id: 'open-source', label: 'Open source', category: 'Open source' }
+];
+
 const projects = portfolioData.projects.map((project) => ({
   ...project,
-  image: projectImages[project.name],
-  isThreeDOrGame: project.technologies.some((technology) =>
-    /\b(3d|game|unity|unreal)\b/i.test(technology)
-  )
+  image: projectImages[project.name]
 }));
-
-const projectLabel = (project) => {
-  if (project.name === 'VA-task-executor') {
-    return 'Automation';
-  }
-  if (project.name === 'Drag_drop_swipe') {
-    return 'Drag / Drop / Swipe · Open source';
-  }
-  if (project.name === 'Vehicle Traffic Monitoring and Analysis') {
-    return 'AI · Web development';
-  }
-  if (project.name === 'ClayArts') {
-    return 'E-commerce · Web development';
-  }
-  return 'Software';
-};
 
 const WorkPage = () => {
   const [activeFilter, setActiveFilter] = useState('all');
@@ -34,15 +23,10 @@ const WorkPage = () => {
   const requestedProject = searchParams.get('project');
   const selectedProject = projects.find((project) => project.name === requestedProject);
 
-  const filteredProjects = projects.filter((project) => {
-    if (activeFilter === 'software') {
-      return !project.isThreeDOrGame;
-    }
-    if (activeFilter === '3d-games') {
-      return project.isThreeDOrGame;
-    }
-    return true;
-  });
+  const activeCategory = projectFilters.find((filter) => filter.id === activeFilter)?.category;
+  const filteredProjects = projects.filter(
+    (project) => !activeCategory || project.categories.includes(activeCategory)
+  );
 
   useEffect(() => {
     if (!selectedProject) {
@@ -84,12 +68,8 @@ const WorkPage = () => {
           <div className="container">
             <div className="work-projects-heading">
               <h2>{filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}</h2>
-              <div className="work-project-filters" aria-label="Filter projects">
-                {[
-                  { id: 'all', label: 'All' },
-                  { id: 'software', label: 'Software' },
-                  { id: '3d-games', label: '3D & games' }
-                ].map((filter) => (
+              <div className="work-project-filters" aria-label="Filter projects by category">
+                {projectFilters.map((filter) => (
                   <button
                     type="button"
                     key={filter.id}
@@ -117,7 +97,7 @@ const WorkPage = () => {
                       <img src={project.image} alt="" loading="lazy" />
                     </span>
                     <span className="work-project-card-content">
-                      <span className="work-project-label">{projectLabel(project)}</span>
+                      <span className="work-project-label">{project.categories.join(' · ')}</span>
                       <span className="work-project-title">{project.name}</span>
                       <span className="work-project-description">{project.description}</span>
                       <span className="work-project-tags">
@@ -132,10 +112,10 @@ const WorkPage = () => {
               </div>
             ) : (
               <div className="work-project-empty">
-                <h3>No projects to show in this category yet.</h3>
-                <p>Explore the software projects in the meantime.</p>
-                <button type="button" className="btn btn-primary" onClick={() => setActiveFilter('software')}>
-                  Explore software projects
+                <h3>No projects in this category yet.</h3>
+                <p>Explore all projects instead.</p>
+                <button type="button" className="btn btn-primary" onClick={() => setActiveFilter('all')}>
+                  Show all projects
                 </button>
               </div>
             )}
